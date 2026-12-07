@@ -3,11 +3,6 @@ using Semana4Tarea1.Models;
 
 namespace Semana4Tarea1.Data;
 
-/// <summary>
-/// Contexto de EF Core para PostgreSQL del sistema de Gestión de Inventario y Pedidos.
-/// Las propiedades de navegación se configuran aquí (Fluent API) y NO generan columnas:
-/// cada tabla mantiene exactamente 5 columnas.
-/// </summary>
 public class AppDbContext : DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
@@ -24,9 +19,6 @@ public class AppDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        // ════════════════════════════════════════════════════════════════
-        // Categoria · 5 columnas: CategoriaId, Nombre, Descripcion, Codigo, Activo
-        // ════════════════════════════════════════════════════════════════
         modelBuilder.Entity<Categoria>(entity =>
         {
             entity.ToTable("Categoria");
@@ -42,9 +34,6 @@ public class AppDbContext : DbContext
                   .HasDatabaseName("UQ_Categoria_Codigo");
         });
 
-        // ════════════════════════════════════════════════════════════════
-        // Proveedor · 5 columnas: ProveedorId, Ruc, RazonSocial, Telefono, Email
-        // ════════════════════════════════════════════════════════════════
         modelBuilder.Entity<Proveedor>(entity =>
         {
             entity.ToTable("Proveedor");
@@ -60,9 +49,6 @@ public class AppDbContext : DbContext
                   .HasDatabaseName("UQ_Proveedor_Ruc");
         });
 
-        // ════════════════════════════════════════════════════════════════
-        // Producto · 5 columnas: ProductoId, Nombre, PrecioUnitario, CategoriaId, ProveedorId
-        // ════════════════════════════════════════════════════════════════
         modelBuilder.Entity<Producto>(entity =>
         {
             entity.ToTable("Producto", table =>
@@ -72,14 +58,12 @@ public class AppDbContext : DbContext
             entity.Property(e => e.Nombre).HasMaxLength(100).IsRequired();
             entity.Property(e => e.PrecioUnitario).HasPrecision(10, 2);
 
-            // Relación N:1 con Categoria (FK CategoriaId, ya es una de las 5 columnas)
             entity.HasOne(e => e.Categoria)
                   .WithMany(c => c.Productos)
                   .HasForeignKey(e => e.CategoriaId)
                   .OnDelete(DeleteBehavior.Restrict)
                   .HasConstraintName("FK_Producto_Categoria");
 
-            // Relación N:1 con Proveedor (FK ProveedorId, ya es una de las 5 columnas)
             entity.HasOne(e => e.Proveedor)
                   .WithMany(p => p.Productos)
                   .HasForeignKey(e => e.ProveedorId)
@@ -87,9 +71,6 @@ public class AppDbContext : DbContext
                   .HasConstraintName("FK_Producto_Proveedor");
         });
 
-        // ════════════════════════════════════════════════════════════════
-        // Cliente · 5 columnas: ClienteId, Identificacion, NombreCompleto, Correo, Telefono
-        // ════════════════════════════════════════════════════════════════
         modelBuilder.Entity<Cliente>(entity =>
         {
             entity.ToTable("Cliente");
@@ -105,9 +86,6 @@ public class AppDbContext : DbContext
                   .HasDatabaseName("UQ_Cliente_Identificacion");
         });
 
-        // ════════════════════════════════════════════════════════════════
-        // Pedido · 5 columnas: PedidoId, ClienteId, ProductoId, Cantidad, FechaPedido
-        // ════════════════════════════════════════════════════════════════
         modelBuilder.Entity<Pedido>(entity =>
         {
             entity.ToTable("Pedido", table =>
@@ -116,14 +94,12 @@ public class AppDbContext : DbContext
 
             entity.Property(e => e.FechaPedido).HasDefaultValueSql("now()");
 
-            // Relación N:1 con Cliente (FK ClienteId, ya es una de las 5 columnas)
             entity.HasOne(e => e.Cliente)
                   .WithMany(c => c.Pedidos)
                   .HasForeignKey(e => e.ClienteId)
                   .OnDelete(DeleteBehavior.Restrict)
                   .HasConstraintName("FK_Pedido_Cliente");
 
-            // Relación N:1 con Producto (FK ProductoId, ya es una de las 5 columnas)
             entity.HasOne(e => e.Producto)
                   .WithMany(p => p.Pedidos)
                   .HasForeignKey(e => e.ProductoId)
