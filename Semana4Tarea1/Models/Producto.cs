@@ -22,7 +22,7 @@ public class Producto
     public string Nombre { get; set; } = string.Empty;
 
     /// <summary>Precio unitario del producto.</summary>
-    [Range(typeof(decimal), "0.01", "99999999.99", ErrorMessage = "El precio debe estar entre 0.01 y 99,999,999.99.")]
+    [Range(0.01, 99999999.99, ErrorMessage = "El precio debe estar entre 0.01 y 99,999,999.99.")]
     [DataType(DataType.Currency)]
     [Display(Name = "Precio unitario")]
     public decimal PrecioUnitario { get; set; }
